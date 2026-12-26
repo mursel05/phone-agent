@@ -33,7 +33,7 @@ Tap **Stop** in Phone Agent or its notification to end it.
 
 - **What leaves the phone:** the screen text Claude reads is sent to Anthropic as part of your conversation. This project has no server and collects nothing.
 - **What asks first:** by default, Claude Code asks before it opens an app, taps, types or runs a command. Reading the screen does not ask. If you choose "always allow", that protection is gone.
-- **Blocked apps:** it refuses to read or tap while an app whose package name matches a list of banking, wallet, password and authenticator names is open. The list cannot know every app, so do not open sensitive apps while it runs.
+- **No blocked apps:** it can read and use any app you open or let it open, including banking and password apps. Do not open apps you want to keep private while it runs.
 - **Codes and passwords:** it hides password fields and tries to hide one-time codes. It can miss some.
 - **Misleading text:** a web page or message can contain text meant to trick an AI. Claude is told to treat screen text as data, but that is an instruction, not a guarantee.
 - **Its own controls:** it refuses to read or tap in the Claude app, Phone Agent and the notification panel, so it should not be able to approve its own requests.

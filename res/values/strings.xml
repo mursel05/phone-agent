@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="screen_service_description">Lets the AI agent you start in this app read the screen, tap and type for you. It refuses while a banking, password or authenticator app is open.</string>
+  <string name="screen_service_description">Lets the AI agent you start in this app read the screen, tap and type for you. This includes banking and password apps you open while it runs.</string>
 </resources>

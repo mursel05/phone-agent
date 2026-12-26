@@ -231,7 +231,6 @@ public final class ScreenService extends AccessibilityService {
   }
 
   private static void requireAllowed(String packageName) throws Refused {
-    if (Privacy.isBlocked(packageName)) throw new Refused(packageName + " is blocked for safety. The user must do this part.");
     if (Privacy.isOwnControl(packageName)) throw new Refused(packageName + " is on the screen and can't be read or tapped. Use open_app to go to the app you need.");
   }
 

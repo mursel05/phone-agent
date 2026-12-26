@@ -11,18 +11,9 @@ final class Privacy {
   private static final Pattern PREFIXED = Pattern.compile("(?<![\\p{L}\\d])[A-Z]{1,3}-\\d{4,8}(?!\\d)");
   private static final Pattern DIGITS = Pattern.compile(
       "(?<![\\d+.,:/])\\d(?:[ -]?\\d){3,7}(?![\\d:/]|[.,]\\d)(?!\\s*(?:azn|usd|eur|try|₼|\\$|€|₺|%))", UNICODE);
-  private static final List<Pattern> BLOCKED = List.of(
-      "*bank*", "*wallet*", "*authenticator*", "*password*", "*keepass*", "*bitwarden*", "*lastpass*", "*dashlane*",
-      "*1password*", "*onepassword*", "*authy*", "*paypal*", "*revolut*", "*wise.android*", "*binance*", "*coinbase*",
-      "*birbank*", "*m10*", "com.samsung.android.spay*", "com.samsung.android.samsungpass*", "com.samsung.knox.securefolder",
-      "com.google.android.apps.nbu.paisa*", "az.dpc.sima*").stream().map(Privacy::toPattern).toList();
   private static final List<String> OWN_CONTROLS = List.of("az.mursal.phoneagent", "com.anthropic.claude", "com.android.systemui");
 
   private Privacy() {}
-
-  static boolean isBlocked(String packageName) {
-    return BLOCKED.stream().anyMatch(pattern -> pattern.matcher(packageName).matches());
-  }
 
   static boolean isOwnControl(String packageName) {
     return OWN_CONTROLS.contains(packageName);
@@ -32,9 +23,5 @@ final class Privacy {
     String withoutPrefixed = PREFIXED.matcher(text).replaceAll(HIDDEN);
     boolean mentionsCode = KEYWORD.matcher((context + "\n" + text).replace('İ', 'i')).find();
     return mentionsCode ? DIGITS.matcher(withoutPrefixed).replaceAll(HIDDEN) : withoutPrefixed;
-  }
-
-  private static Pattern toPattern(String glob) {
-    return Pattern.compile("\\Q" + glob.replace("*", "\\E.*\\Q") + "\\E", Pattern.CASE_INSENSITIVE);
   }
 }
