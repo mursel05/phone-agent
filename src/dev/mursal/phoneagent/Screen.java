@@ -1,4 +1,4 @@
-package az.mursal.phoneagent;
+package dev.mursal.phoneagent;
 
 import android.graphics.Rect;
 import android.view.accessibility.AccessibilityNodeInfo;

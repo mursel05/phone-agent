@@ -1,4 +1,4 @@
-package az.mursal.phoneagent;
+package dev.mursal.phoneagent;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

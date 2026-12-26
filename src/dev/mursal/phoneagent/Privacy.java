@@ -1,4 +1,4 @@
-package az.mursal.phoneagent;
+package dev.mursal.phoneagent;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -11,7 +11,7 @@ final class Privacy {
   private static final Pattern PREFIXED = Pattern.compile("(?<![\\p{L}\\d])[A-Z]{1,3}-\\d{4,8}(?!\\d)");
   private static final Pattern DIGITS = Pattern.compile(
       "(?<![\\d+.,:/])\\d(?:[ -]?\\d){3,7}(?![\\d:/]|[.,]\\d)(?!\\s*(?:azn|usd|eur|try|₼|\\$|€|₺|%))", UNICODE);
-  private static final List<String> OWN_CONTROLS = List.of("az.mursal.phoneagent", "com.anthropic.claude", "com.android.systemui");
+  private static final List<String> OWN_CONTROLS = List.of("dev.mursal.phoneagent", "com.anthropic.claude", "com.android.systemui");
 
   private Privacy() {}
 

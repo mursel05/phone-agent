@@ -1,4 +1,4 @@
-package az.mursal.phoneagent;
+package dev.mursal.phoneagent;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

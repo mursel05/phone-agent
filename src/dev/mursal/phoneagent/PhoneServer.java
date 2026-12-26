@@ -1,4 +1,4 @@
-package az.mursal.phoneagent;
+package dev.mursal.phoneagent;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -126,7 +126,7 @@ final class PhoneServer implements AutoCloseable {
     return new JSONObject()
         .put("protocolVersion", VERSIONS.contains(requested) ? requested : VERSIONS.get(1))
         .put("capabilities", new JSONObject().put("tools", new JSONObject()))
-        .put("serverInfo", new JSONObject().put("name", "phone").put("version", "0.1.2"))
+        .put("serverInfo", new JSONObject().put("name", "phone").put("version", "0.1.3"))
         .put("instructions", INSTRUCTIONS);
   }
 
