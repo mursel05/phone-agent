@@ -1,0 +1,9 @@
+{
+  "enabledMcpjsonServers": ["phone"],
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "deny": ["Read(//root/.phone-agent/**)", "Edit(//root/.phone-agent/**)"],
+    "allow": ["mcp__phone__read_screen", "mcp__phone__wait_for"]
+  }
+}
