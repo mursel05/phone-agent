@@ -1,6 +1,8 @@
 package dev.mursal.phoneagent;
 
 import android.content.Context;
+import android.os.Build;
+import android.provider.Settings;
 import android.system.ErrnoException;
 import android.system.Os;
 import java.io.File;
@@ -30,6 +32,8 @@ final class Linux {
       "uptime", "124.08 932.80\n",
       "version", "Linux version 6.6.0 (android) #1 SMP PREEMPT\n",
       "vmstat", "nr_free_pages 1743136\nnr_zone_inactive_anon 179281\n");
+
+  private static final int HOSTNAME_BYTES = 64;
 
   private final Context context;
   private final File base;
@@ -97,7 +101,7 @@ final class Linux {
   Process start(File pidFile, String... command) throws IOException {
     prepare();
     List<String> arguments = new ArrayList<>(List.of(
-        proot(), "--kill-on-exit", "--link2symlink", "--sysvipc", "-L", "-0",
+        proot(), "--kill-on-exit", "--link2symlink", "--sysvipc", "-L", "-0", "-k", systemIdentity(),
         "-r", root.getPath(), "-w", "/root",
         "-b", "/dev", "-b", "/dev/urandom:/dev/random", "-b", "/proc", "-b", "/sys",
         "-b", guest("tmp").getPath() + ":/dev/shm"));
@@ -114,6 +118,25 @@ final class Linux {
 
   private String proot() {
     return new File(context.getApplicationInfo().nativeLibraryDir, "libproot.so").getPath();
+  }
+
+  private String systemIdentity() {
+    String release = System.getProperty("os.version", "6.6.0");
+    return String.join("\\", "", "Linux", deviceName(), release, "#1 SMP PREEMPT", "aarch64", "localdomain", "-1", "");
+  }
+
+  private String deviceName() {
+    String name = hostname(Settings.Global.getString(context.getContentResolver(), Settings.Global.DEVICE_NAME));
+    return name.isEmpty() ? hostname(Build.MANUFACTURER + " " + Build.MODEL) : name;
+  }
+
+  private static String hostname(String text) {
+    if (text == null) return "";
+    String name = text.replaceAll("[\\\\\\p{Cntrl}]", "").strip();
+    while (name.getBytes(StandardCharsets.UTF_8).length > HOSTNAME_BYTES) {
+      name = name.substring(0, name.offsetByCodePoints(name.length(), -1)).strip();
+    }
+    return name;
   }
 
   private Process launch(File pidFile, List<String> arguments) throws IOException {
