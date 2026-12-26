@@ -126,7 +126,7 @@ final class PhoneServer implements AutoCloseable {
     return new JSONObject()
         .put("protocolVersion", VERSIONS.contains(requested) ? requested : VERSIONS.get(1))
         .put("capabilities", new JSONObject().put("tools", new JSONObject()))
-        .put("serverInfo", new JSONObject().put("name", "phone").put("version", "0.1.3"))
+        .put("serverInfo", new JSONObject().put("name", "phone").put("version", "0.1.4"))
         .put("instructions", INSTRUCTIONS);
   }
 
