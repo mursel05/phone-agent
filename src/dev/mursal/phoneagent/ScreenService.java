@@ -28,6 +28,8 @@ public final class ScreenService extends AccessibilityService {
     }
   }
 
+  record Picture(String screen, String jpeg) {}
+
   private static final int REMEMBERED_SCREENS = 6;
   private static volatile ScreenService active;
 
@@ -137,6 +139,34 @@ public final class ScreenService extends AccessibilityService {
 
   synchronized String open(String name) throws Refused {
     requireUnlocked();
+    launch(resolve(name));
+    return settled();
+  }
+
+  synchronized Picture screenshot(String name) throws Refused {
+    requireUnlocked();
+    String packageName = resolve(name);
+    AccessibilityNodeInfo front = getRootInActiveWindow();
+    if (front == null || !packageName.equals(String.valueOf(front.getPackageName()))) {
+      launch(packageName);
+      settled();
+    }
+    Screen before = capturable(packageName);
+    String jpeg = Screenshot.take(this, before.windowId);
+    Screen after = capturable(packageName);
+    if (after.windowId != before.windowId) throw new Refused("The screen changed during the screenshot. Try again.");
+    return new Picture(remember(after).format(), jpeg);
+  }
+
+  private Screen capturable(String packageName) throws Refused {
+    Screen now = look();
+    if (!now.packageName.equals(packageName)) throw new Refused(now.packageName + " is in front, not " + packageName + ". No screenshot was taken.");
+    if (now.hidesSomething()) throw new Refused("A password field or a code is on the screen, so no screenshot is allowed. Use read_screen.");
+    return now;
+  }
+
+  private String resolve(String name) throws Refused {
+    if (name.isBlank()) throw new Refused("Give the app name.");
     PackageManager packages = getPackageManager();
     List<ResolveInfo> apps = packages.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
     String wanted = name.toLowerCase(Locale.ROOT);
@@ -152,10 +182,13 @@ public final class ScreenService extends AccessibilityService {
     if (match == null) throw new Refused("No app matches " + name + ".");
     String packageName = match.activityInfo.packageName;
     requireAllowed(packageName);
-    Intent launch = packages.getLaunchIntentForPackage(packageName);
+    return packageName;
+  }
+
+  private void launch(String packageName) throws Refused {
+    Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
     if (launch == null) throw new Refused(packageName + " cannot be opened.");
     startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-    return settled();
   }
 
   String waitFor(String text, int seconds) throws Refused {

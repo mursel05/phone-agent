@@ -133,6 +133,7 @@ final class PhoneServer implements AutoCloseable {
   private static JSONObject call(String name, JSONObject given) throws JSONException {
     JSONObject arguments = given == null ? new JSONObject() : given;
     String text;
+    String jpeg = null;
     boolean failed = false;
     try {
       ScreenService screen = ScreenService.get();
@@ -144,15 +145,20 @@ final class PhoneServer implements AutoCloseable {
         case "press_key" -> screen.press(arguments.optString("key"));
         case "open_app" -> screen.open(arguments.optString("app"));
         case "wait_for" -> screen.waitFor(arguments.optString("text"), arguments.optInt("timeout_seconds", 10));
+        case "screenshot" -> {
+          ScreenService.Picture picture = screen.screenshot(arguments.optString("app"));
+          jpeg = picture.jpeg();
+          yield picture.screen();
+        }
         default -> throw new IllegalArgumentException("Unknown tool " + name);
       };
     } catch (ScreenService.Refused refused) {
       text = refused.getMessage();
       failed = true;
     }
-    return new JSONObject()
-        .put("content", new JSONArray().put(new JSONObject().put("type", "text").put("text", text)))
-        .put("isError", failed);
+    JSONArray content = new JSONArray().put(new JSONObject().put("type", "text").put("text", text));
+    if (jpeg != null) content.put(new JSONObject().put("type", "image").put("data", jpeg).put("mimeType", "image/jpeg"));
+    return new JSONObject().put("content", content).put("isError", failed);
   }
 
   private static JSONObject failure(int code, String message) {
