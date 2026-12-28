@@ -17,11 +17,14 @@ final class Screen {
 
   final String id;
   final String packageName;
+  final int windowId;
   final List<Element> elements = new ArrayList<>();
+  private boolean hasPassword;
 
   Screen(String id, AccessibilityNodeInfo root) {
     this.id = id;
     packageName = String.valueOf(root.getPackageName());
+    windowId = root.getWindowId();
     collect(root, false, 0);
   }
 
@@ -29,15 +32,26 @@ final class Screen {
     StringBuilder text = new StringBuilder("screen ").append(id).append(" · ").append(packageName);
     for (int position = 0; position < elements.size(); position++) {
       Element element = elements.get(position);
-      String before = position > 0 ? elements.get(position - 1).label() : "";
-      String after = position + 1 < elements.size() ? elements.get(position + 1).label() : "";
-      String label = Privacy.redactCodes(element.label(), before + "\n" + after);
+      String label = redactedLabel(position);
       if (label.length() > MAX_LABEL) label = label.substring(0, MAX_LABEL) + "…";
       text.append('\n').append(element.index()).append(' ').append(element.role());
       if (!label.isEmpty()) text.append(' ').append(JSONObject.quote(label).replace("\\/", "/"));
       if (!element.flags().isEmpty()) text.append(" (").append(String.join(", ", element.flags())).append(')');
     }
     return text.toString();
+  }
+
+  boolean hidesSomething() {
+    for (int position = 0; position < elements.size(); position++) {
+      if (!redactedLabel(position).equals(elements.get(position).label())) return true;
+    }
+    return hasPassword;
+  }
+
+  private String redactedLabel(int position) {
+    String before = position > 0 ? elements.get(position - 1).label() : "";
+    String after = position + 1 < elements.size() ? elements.get(position + 1).label() : "";
+    return Privacy.redactCodes(elements.get(position).label(), before + "\n" + after);
   }
 
   String signature() {
@@ -61,6 +75,7 @@ final class Screen {
 
   private void collect(AccessibilityNodeInfo node, boolean insideLabelled, int depth) {
     if (node == null || depth > MAX_DEPTH || !node.isVisibleToUser()) return;
+    hasPassword |= node.isPassword();
     boolean interactive = isInteractive(node);
     String role = roleOf(node);
     String own = ownText(node);
