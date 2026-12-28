@@ -14,9 +14,11 @@ final class Screenshot {
   private static final int MAX_SIDE = 1568;
   private static final int QUALITY = 80;
 
+  record Image(String jpeg, int width, int height) {}
+
   private Screenshot() {}
 
-  static String take(AccessibilityService service, int windowId) throws ScreenService.Refused {
+  static Image take(AccessibilityService service, int windowId) throws ScreenService.Refused {
     CountDownLatch finished = new CountDownLatch(1);
     AtomicReference<Bitmap> image = new AtomicReference<>();
     AtomicInteger failure = new AtomicInteger();
@@ -49,11 +51,11 @@ final class Screenshot {
     return encode(taken);
   }
 
-  private static String encode(Bitmap image) {
+  private static Image encode(Bitmap image) {
     float scale = Math.min(1f, (float) MAX_SIDE / Math.max(image.getWidth(), image.getHeight()));
     Bitmap sized = Bitmap.createScaledBitmap(image, Math.max(1, Math.round(image.getWidth() * scale)), Math.max(1, Math.round(image.getHeight() * scale)), true);
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     sized.compress(Bitmap.CompressFormat.JPEG, QUALITY, bytes);
-    return Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP);
+    return new Image(Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP), sized.getWidth(), sized.getHeight());
   }
 }

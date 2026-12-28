@@ -18,6 +18,8 @@ public final class AgentService extends Service {
   static final String START = "start";
   static final String STOP = "stop";
 
+  private static final String SHOW = "show";
+
   private static final String CHANNEL = "agent";
   private static final String KEEP_RUNNING = "keep_running";
   private static final int NOTIFICATION = 1;
@@ -48,6 +50,10 @@ public final class AgentService extends Service {
     String action = intent == null || intent.getAction() == null ? (keepRunning ? START : STOP) : intent.getAction();
     if (action.equals(START) || action.equals(STOP)) preferences(this).edit().putBoolean(KEEP_RUNNING, action.equals(START)).commit();
     if (intent == null) agent.note("service restarted by Android");
+    if (action.equals(SHOW)) {
+      if (agent.task() == Agent.Task.NONE) finish();
+      return keepRunning ? START_STICKY : START_NOT_STICKY;
+    }
     if (action.equals(STOP)) {
       if (agent.task() == Agent.Task.NONE) finish();
       agent.stop();
@@ -86,12 +92,14 @@ public final class AgentService extends Service {
   private Notification notification() {
     PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
     PendingIntent stop = PendingIntent.getForegroundService(this, 1, new Intent(this, AgentService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
+    PendingIntent show = PendingIntent.getForegroundService(this, 3, new Intent(this, AgentService.class).setAction(SHOW), PendingIntent.FLAG_IMMUTABLE);
     return new Notification.Builder(this, CHANNEL)
         .setSmallIcon(R.drawable.icon_notification)
         .setContentTitle("Phone Agent is running")
         .setContentText("Tap to open")
         .setContentIntent(open)
         .setOngoing(true)
+        .setDeleteIntent(show)
         .addAction(new Notification.Action.Builder(null, "Stop", stop).build())
         .build();
   }

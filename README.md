@@ -2,7 +2,7 @@
 
 # Phone Agent
 
-Lets Claude Code run on your Android phone and use its screen. You write to it from the Claude app; it opens apps, reads the screen, taps and types for you. It can also take a screenshot when the text is not enough, and lock the phone when you ask. No computer, root, Termux or commands needed.
+Lets Claude Code run on your Android phone and use its screen. You write to it from the Claude app; it opens apps and settings, reads the screen, taps, holds, swipes, drags and types for you. It can also take a screenshot when the text is not enough, and lock the phone when you ask. No computer, root, Termux or commands needed.
 
 > This is an independent project. It is not made, endorsed or supported by Anthropic.
 
@@ -63,7 +63,7 @@ Tap **Stop** in Phone Agent or its notification to end it.
 ## Security
 
 - **What leaves the phone:** the screen text Claude reads, and any screenshot you approve, is sent to Anthropic as part of your conversation. This project has no server and collects nothing. To look for updates, the app asks GitHub for the list of releases, so GitHub sees your IP address.
-- **What asks first:** by default, Claude Code asks before it opens an app, takes a screenshot, taps, types or runs a command. Reading the screen does not ask. If you choose "always allow", that protection is gone.
+- **What asks first:** by default, Claude Code asks before it opens an app, takes a screenshot, taps, swipes, types, presses a key or runs a command. Reading the screen does not ask. If you choose "always allow", that protection is gone.
 - **No blocked apps:** it can read and use any app you open or let it open, including banking and password apps. Do not open apps you want to keep private while it runs.
 - **Codes and passwords:** it hides password fields and tries to hide one-time codes. In the system panel it hides every number of 4 to 8 digits. It can miss some, such as codes with letters.
 - **Screenshots:** they capture one app window, not the system panel or pop-up notifications. None is taken while a password field or a detected code is on the screen, or in apps that block screenshots. Anything written inside a picture cannot be checked or hidden.

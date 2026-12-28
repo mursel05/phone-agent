@@ -145,8 +145,8 @@ final class PhoneServer implements AutoCloseable {
       ScreenService screen = ScreenService.get();
       text = switch (name) {
         case "read_screen" -> screen.read();
-        case "tap" -> screen.tap(arguments.optInt("element"), arguments.optString("screen"));
-        case "swipe" -> screen.swipe(arguments.optString("direction"));
+        case "tap" -> screen.tap(arguments.optInt("element"), arguments.optString("screen"), spot(arguments, "x", "y"), arguments.optBoolean("hold"));
+        case "swipe" -> screen.swipe(arguments.optString("direction"), spot(arguments, "from_x", "from_y"), spot(arguments, "to_x", "to_y"), arguments.optString("screen"), arguments.optBoolean("hold"));
         case "type_text" -> screen.type(arguments.optString("text"), arguments.optBoolean("submit"), arguments.optInt("element"), arguments.optString("screen"));
         case "press_key" -> screen.press(arguments.optString("key"));
         case "open_app" -> screen.open(arguments.optString("app"));
@@ -165,6 +165,11 @@ final class PhoneServer implements AutoCloseable {
     JSONArray content = new JSONArray().put(new JSONObject().put("type", "text").put("text", text));
     if (jpeg != null) content.put(new JSONObject().put("type", "image").put("data", jpeg).put("mimeType", "image/jpeg"));
     return new JSONObject().put("content", content).put("isError", failed);
+  }
+
+  private static ScreenService.Spot spot(JSONObject arguments, String x, String y) {
+    if (!arguments.has(x) && !arguments.has(y)) return null;
+    return new ScreenService.Spot(arguments.optInt(x, -1), arguments.optInt(y, -1));
   }
 
   private static JSONObject failure(int code, String message) {
