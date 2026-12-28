@@ -2,7 +2,7 @@
 
 # Phone Agent
 
-Lets Claude Code run on your Android phone and use its screen. You write to it from the Claude app; it opens apps, reads the screen, taps and types for you. It can also take a screenshot when the text is not enough. No computer, root, Termux or commands needed.
+Lets Claude Code run on your Android phone and use its screen. You write to it from the Claude app; it opens apps, reads the screen, taps and types for you. It can also take a screenshot when the text is not enough, and lock the phone when you ask. No computer, root, Termux or commands needed.
 
 > This is an independent project. It is not made, endorsed or supported by Anthropic.
 
