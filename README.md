@@ -57,7 +57,7 @@ Tap **Stop** in Phone Agent or its notification to end it.
 ## Security
 
 - **What leaves the phone:** the screen text Claude reads, and any screenshot you approve, is sent to Anthropic as part of your conversation. This project has no server and collects nothing. To look for updates, the app asks GitHub for the list of releases, so GitHub sees your IP address.
-- **What asks first:** by default, Claude Code asks before it opens an app, taps, types or runs a command. Reading the screen does not ask. If you choose "always allow", that protection is gone. Screenshots ask every time.
+- **What asks first:** by default, Claude Code asks before it opens an app, takes a screenshot, taps, types or runs a command. Reading the screen does not ask. If you choose "always allow", that protection is gone.
 - **No blocked apps:** it can read and use any app you open or let it open, including banking and password apps. Do not open apps you want to keep private while it runs.
 - **Codes and passwords:** it hides password fields and tries to hide one-time codes. It can miss some.
 - **Screenshots:** they capture one app window, not the notification panel or pop-up notifications. None is taken while a password field or a detected code is on the screen, or in apps that block screenshots. Anything written inside a picture cannot be checked or hidden.

@@ -4,7 +4,6 @@
     "defaultMode": "default",
     "disableBypassPermissionsMode": "disable",
     "deny": ["Read(//root/.phone-agent/**)", "Edit(//root/.phone-agent/**)"],
-    "ask": ["mcp__phone__screenshot"],
     "allow": ["mcp__phone__read_screen", "mcp__phone__wait_for"]
   }
 }
