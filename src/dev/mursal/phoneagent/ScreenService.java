@@ -127,13 +127,14 @@ public final class ScreenService extends AccessibilityService {
 
   synchronized String press(String key) throws Refused {
     requireUnlocked();
+    if (key.equals("lock")) return lock();
     int action = switch (key) {
       case "back" -> GLOBAL_ACTION_BACK;
       case "home" -> GLOBAL_ACTION_HOME;
       case "recents" -> GLOBAL_ACTION_RECENTS;
       case "notifications" -> panelAction(GLOBAL_ACTION_NOTIFICATIONS);
       case "quick_settings" -> panelAction(GLOBAL_ACTION_QUICK_SETTINGS);
-      default -> throw new Refused("Key must be back, home, recents, notifications or quick_settings.");
+      default -> throw new Refused("Key must be back, home, recents, lock, notifications or quick_settings.");
     };
     if (action == GLOBAL_ACTION_BACK) requireSameApp();
     performGlobalAction(action);
@@ -153,8 +154,7 @@ public final class ScreenService extends AccessibilityService {
     throw new Refused("That swipe opened the system panel, which is off, so it was closed again. The user can turn it on in Phone Agent.");
   }
 
-  synchronized String lock() throws Refused {
-    requireUnlocked();
+  private String lock() throws Refused {
     if (!performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)) throw new Refused("Android did not lock the phone.");
     return "The phone is locked. The screen cannot be used until the user unlocks it.";
   }
