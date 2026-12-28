@@ -26,6 +26,8 @@ public final class MainActivity extends Activity {
   private Button install;
   private Button signIn;
   private Button screen;
+  private TextView screenHelp;
+  private Button appInfo;
   private Button background;
   private Button run;
   private TextView question;
@@ -52,6 +54,10 @@ public final class MainActivity extends Activity {
     install = button(view -> AgentService.send(this, AgentService.INSTALL));
     signIn = button(view -> AgentService.send(this, AgentService.SIGN_IN));
     screen = button(view -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+    screenHelp = text(13, Typeface.DEFAULT);
+    screenHelp.setText("Step 3 refused or greyed out? Android restricts apps installed from a file. Try step 3 first, then open app info, tap the three dots at the top right, choose Allow restricted settings and try step 3 again. That option appears only after you have tried once.");
+    appInfo = button(view -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
+    appInfo.setText("Open app info");
     background = button(view -> startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
     run = button(view -> toggle());
     question = text(18, Typeface.DEFAULT_BOLD);
@@ -70,7 +76,7 @@ public final class MainActivity extends Activity {
       reply.setText("");
     });
     input = row(reply, send);
-    for (View view : new View[] {status, install, signIn, screen, background, run, console, question, answers, input}) column.addView(view);
+    for (View view : new View[] {status, install, signIn, screen, screenHelp, appInfo, background, run, console, question, answers, input}) column.addView(view);
     setContentView(scroll);
   }
 
@@ -101,6 +107,8 @@ public final class MainActivity extends Activity {
     step(install, "1. Install", !installed, idle);
     step(signIn, "2. Sign in to Claude", !signedIn, idle && installed);
     step(screen, screenOn ? "Screen control is on (tap to turn off)" : "3. Turn on screen control", !screenOn || !running, true);
+    screenHelp.setVisibility(screenOn ? View.GONE : View.VISIBLE);
+    appInfo.setVisibility(screenOn ? View.GONE : View.VISIBLE);
     step(background, "4. Allow it to run in the background", !allowed, true);
     run.setText(running ? "Stop" : "Start");
     run.setEnabled(running || idle && ready);
