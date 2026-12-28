@@ -33,11 +33,11 @@ Play Protect checks your phone for harmful apps, so do this only if you trust th
 
 ### Screen control is blocked
 
-Android restricts Accessibility for apps installed from a file. You may see **Restricted setting**, **App was denied access** or a greyed out switch.
+Android restricts Accessibility for apps installed from a file. Nothing shows during install, and **Allow restricted settings** appears only after you have tried to turn on screen control. You may see **Restricted setting**, **App was denied access** or a greyed out switch.
 
 1. Try to turn Phone Agent on under Accessibility once, then close the message.
 2. Open Settings > Apps > Phone Agent (or tap **Open app info** in Phone Agent).
-3. Tap the three dots and choose **Allow restricted settings**, then confirm with your PIN or fingerprint.
+3. Tap the three dots at the top right and choose **Allow restricted settings**, then confirm with your PIN or fingerprint.
 4. Turn on screen control again.
 
 ## Use

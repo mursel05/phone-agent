@@ -55,7 +55,7 @@ public final class MainActivity extends Activity {
     signIn = button(view -> AgentService.send(this, AgentService.SIGN_IN));
     screen = button(view -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
     screenHelp = text(13, Typeface.DEFAULT);
-    screenHelp.setText("Step 3 refused or greyed out? Android restricts apps installed from a file. Try step 3 once, open app info, tap the three dots, choose Allow restricted settings, then try step 3 again.");
+    screenHelp.setText("Step 3 refused or greyed out? Android restricts apps installed from a file. Try step 3 first, then open app info, tap the three dots at the top right, choose Allow restricted settings and try step 3 again. That option appears only after you have tried once.");
     appInfo = button(view -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
     appInfo.setText("Open app info");
     background = button(view -> startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
