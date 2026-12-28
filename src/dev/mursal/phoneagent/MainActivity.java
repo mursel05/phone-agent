@@ -3,6 +3,7 @@ package dev.mursal.phoneagent;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -23,6 +24,7 @@ public final class MainActivity extends Activity {
   private ScrollView scroll;
   private LinearLayout column;
   private TextView status;
+  private Button update;
   private Button install;
   private Button signIn;
   private Button screen;
@@ -51,6 +53,8 @@ public final class MainActivity extends Activity {
     });
 
     status = text(20, Typeface.DEFAULT_BOLD);
+    update = button(view -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Update.page()))));
+    update.setText("Update available");
     install = button(view -> AgentService.send(this, AgentService.INSTALL));
     signIn = button(view -> AgentService.send(this, AgentService.SIGN_IN));
     screen = button(view -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
@@ -76,7 +80,7 @@ public final class MainActivity extends Activity {
       reply.setText("");
     });
     input = row(reply, send);
-    for (View view : new View[] {status, install, signIn, screen, screenHelp, appInfo, background, run, console, question, answers, input}) column.addView(view);
+    for (View view : new View[] {status, update, install, signIn, screen, screenHelp, appInfo, background, run, console, question, answers, input}) column.addView(view);
     setContentView(scroll);
   }
 
@@ -84,6 +88,7 @@ public final class MainActivity extends Activity {
   protected void onResume() {
     super.onResume();
     Agent.get(this).listen(refresh);
+    Update.check(version(), () -> runOnUiThread(refresh));
     show();
   }
 
@@ -103,6 +108,7 @@ public final class MainActivity extends Activity {
     boolean running = agent.task() == Agent.Task.RUN;
     boolean ready = installed && signedIn && screenOn && allowed;
     Terminal.Question asked = agent.question();
+    update.setVisibility(Update.page() == null ? View.GONE : View.VISIBLE);
     status.setText(asked != null ? "Claude needs your answer below" : idle ? (ready ? "Ready to start" : "Do these steps in order") : agent.progress());
     step(install, "1. Install", !installed, idle);
     step(signIn, "2. Sign in to Claude", !signedIn, idle && installed);
@@ -115,6 +121,14 @@ public final class MainActivity extends Activity {
     console.setText(agent.console());
     showQuestion(asked);
     input.setVisibility(agent.task() == Agent.Task.SIGN_IN ? View.VISIBLE : View.GONE);
+  }
+
+  private String version() {
+    try {
+      return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+    } catch (PackageManager.NameNotFoundException error) {
+      throw new IllegalStateException(error);
+    }
   }
 
   private void toggle() {
