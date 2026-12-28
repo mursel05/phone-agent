@@ -95,6 +95,7 @@ public final class ScreenService extends AccessibilityService {
       case "right" -> gesture(size.widthPixels * 0.15f, middleY, size.widthPixels * 0.85f, middleY, 300);
       default -> throw new Refused("Direction must be up, down, left or right.");
     }
+    closeBlockedPanel();
     return settled();
   }
 
@@ -131,11 +132,26 @@ public final class ScreenService extends AccessibilityService {
       case "back" -> GLOBAL_ACTION_BACK;
       case "home" -> GLOBAL_ACTION_HOME;
       case "recents" -> GLOBAL_ACTION_RECENTS;
-      default -> throw new Refused("Key must be back, home, recents or lock.");
+      case "notifications" -> panelAction(GLOBAL_ACTION_NOTIFICATIONS);
+      case "quick_settings" -> panelAction(GLOBAL_ACTION_QUICK_SETTINGS);
+      default -> throw new Refused("Key must be back, home, recents, lock, notifications or quick_settings.");
     };
     if (action == GLOBAL_ACTION_BACK) requireSameApp();
     performGlobalAction(action);
     return settled();
+  }
+
+  private int panelAction(int action) throws Refused {
+    if (!Privacy.isPanelAllowed(this)) throw new Refused("The system panel is off. The user can turn it on in Phone Agent.");
+    return action;
+  }
+
+  private void closeBlockedPanel() throws Refused {
+    pause(350);
+    AccessibilityNodeInfo front = getRootInActiveWindow();
+    if (front == null || Privacy.isPanelAllowed(this) || !Privacy.isSystemPanel(String.valueOf(front.getPackageName()))) return;
+    performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
+    throw new Refused("That swipe opened the system panel, which is off, so it was closed again. The user can turn it on in Phone Agent.");
   }
 
   private String lock() throws Refused {
@@ -269,8 +285,8 @@ public final class ScreenService extends AccessibilityService {
     }
   }
 
-  private static void requireAllowed(String packageName) throws Refused {
-    if (Privacy.isOwnControl(packageName)) throw new Refused(packageName + " is on the screen and can't be read or tapped. Use open_app to go to the app you need.");
+  private void requireAllowed(String packageName) throws Refused {
+    if (Privacy.isBlocked(packageName, Privacy.isPanelAllowed(this))) throw new Refused(packageName + " is on the screen and can't be read or tapped. Use open_app to go to the app you need.");
   }
 
   private void gesture(float fromX, float fromY, float toX, float toY, long duration) throws Refused {
