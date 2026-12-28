@@ -20,6 +20,10 @@ Lets Claude Code run on your Android phone and use its screen. You write to it f
    4. **Allow it to run in the background**.
 4. Tap **Start** and answer Claude's questions.
 
+### Update
+
+When Phone Agent shows **Update available**, tap it, download `phone-agent.apk` and install it over the old one. Do not uninstall first, because that deletes the setup.
+
 ### Play Protect blocks the install
 
 Play Protect can block apps that are installed from a file and can control the screen. If the warning has **More details** > **Install anyway**, use that. If it does not:
@@ -50,7 +54,7 @@ Tap **Stop** in Phone Agent or its notification to end it.
 
 ## Security
 
-- **What leaves the phone:** the screen text Claude reads is sent to Anthropic as part of your conversation. This project has no server and collects nothing.
+- **What leaves the phone:** the screen text Claude reads is sent to Anthropic as part of your conversation. This project has no server and collects nothing. To look for updates, the app asks GitHub for the list of releases, so GitHub sees your IP address.
 - **What asks first:** by default, Claude Code asks before it opens an app, taps, types or runs a command. Reading the screen does not ask. If you choose "always allow", that protection is gone.
 - **No blocked apps:** it can read and use any app you open or let it open, including banking and password apps. Do not open apps you want to keep private while it runs.
 - **Codes and passwords:** it hides password fields and tries to hide one-time codes. It can miss some.
