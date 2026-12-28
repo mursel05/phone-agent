@@ -40,8 +40,11 @@ final class Privacy {
   }
 
   static String redactCodes(String text, String context) {
-    String withoutPrefixed = PREFIXED.matcher(text).replaceAll(HIDDEN);
     boolean mentionsCode = KEYWORD.matcher((context + "\n" + text).replace('İ', 'i')).find();
-    return mentionsCode ? DIGITS.matcher(withoutPrefixed).replaceAll(HIDDEN) : withoutPrefixed;
+    return mentionsCode ? redactNumbers(text) : PREFIXED.matcher(text).replaceAll(HIDDEN);
+  }
+
+  static String redactNumbers(String text) {
+    return DIGITS.matcher(PREFIXED.matcher(text).replaceAll(HIDDEN)).replaceAll(HIDDEN);
   }
 }

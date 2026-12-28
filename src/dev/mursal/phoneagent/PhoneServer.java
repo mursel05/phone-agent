@@ -149,6 +149,7 @@ final class PhoneServer implements AutoCloseable {
         case "swipe" -> screen.swipe(arguments.optString("direction"));
         case "type_text" -> screen.type(arguments.optString("text"), arguments.optBoolean("submit"), arguments.optInt("element"), arguments.optString("screen"));
         case "press_key" -> screen.press(arguments.optString("key"));
+        case "lock_screen" -> screen.lock();
         case "open_app" -> screen.open(arguments.optString("app"));
         case "wait_for" -> screen.waitFor(arguments.optString("text"), arguments.optInt("timeout_seconds", 10));
         case "screenshot" -> {
