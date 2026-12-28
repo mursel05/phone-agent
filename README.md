@@ -12,14 +12,33 @@ Lets Claude Code run on your Android phone and use its screen. You write to it f
 ## Install
 
 1. Download `phone-agent.apk` from [Releases](../../releases) and open it. Allow your browser to install apps if Android asks.
-2. Open Phone Agent and tap the steps in order:
+2. If Google Play Protect blocks the install, see [Play Protect blocks the install](#play-protect-blocks-the-install).
+3. Open Phone Agent and tap the steps in order:
    1. **Install** downloads Ubuntu and Claude Code. It takes a few minutes.
    2. **Sign in to Claude** opens Anthropic's page in your browser.
-   3. **Turn on screen control**: find Phone Agent under Accessibility and turn it on.
+   3. **Turn on screen control**: find Phone Agent under Accessibility and turn it on. If Android refuses, see [Screen control is blocked](#screen-control-is-blocked).
    4. **Allow it to run in the background**.
-3. Tap **Start** and answer Claude's questions.
+4. Tap **Start** and answer Claude's questions.
 
-If Android says the screen control setting is restricted, open Settings > Apps > Phone Agent, tap the three dots, choose **Allow restricted settings**, then try step 3 again.
+### Play Protect blocks the install
+
+Play Protect can block apps that are installed from a file and can control the screen. If the warning has **More details** > **Install anyway**, use that. If it does not:
+
+1. Open the Play Store, tap your profile picture, then **Play Protect**.
+2. Tap the gear icon and turn off **Scan apps with Play Protect**.
+3. Install the APK.
+4. Turn **Scan apps with Play Protect** back on.
+
+Play Protect checks your phone for harmful apps, so do this only if you trust the APK and do not leave it off.
+
+### Screen control is blocked
+
+Android restricts Accessibility for apps installed from a file. You may see **Restricted setting**, **App was denied access** or a greyed out switch.
+
+1. Try to turn Phone Agent on under Accessibility once, then close the message.
+2. Open Settings > Apps > Phone Agent (or tap **Open app info** in Phone Agent).
+3. Tap the three dots and choose **Allow restricted settings**, then confirm with your PIN or fingerprint.
+4. Turn on screen control again.
 
 ## Use
 
