@@ -22,6 +22,8 @@ Lets Claude Code run on your Android phone and use its screen. You write to it f
    4. **Allow it to run in the background**.
 4. Tap **Start** and answer Claude's questions.
 
+If you use [Obtainium](https://github.com/ImranR98/Obtainium), you can [add Phone Agent to it](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22dev.mursal.phoneagent%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fmursel05%2Fphone-agent%22%2C%22author%22%3A%22mursel05%22%2C%22name%22%3A%22Phone%20Agent%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D) to install and update from there.
+
 ### Update
 
 When Phone Agent shows **Update available**, tap it, download `phone-agent.apk` and install it over the old one. Do not uninstall first, because that deletes the setup.
