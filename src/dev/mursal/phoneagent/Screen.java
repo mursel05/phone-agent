@@ -51,7 +51,8 @@ final class Screen {
   private String redactedLabel(int position) {
     String before = position > 0 ? elements.get(position - 1).label() : "";
     String after = position + 1 < elements.size() ? elements.get(position + 1).label() : "";
-    return Privacy.redactCodes(elements.get(position).label(), before + "\n" + after);
+    String label = elements.get(position).label();
+    return Privacy.isSystemPanel(packageName) ? Privacy.redactNumbers(label) : Privacy.redactCodes(label, before + "\n" + after);
   }
 
   String signature() {

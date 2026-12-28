@@ -3,10 +3,14 @@ package dev.mursal.phoneagent;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.app.KeyguardManager;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Path;
+import android.graphics.PointF;
+import android.graphics.Rect;
+import android.graphics.Region;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.util.DisplayMetrics;
@@ -30,7 +34,16 @@ public final class ScreenService extends AccessibilityService {
 
   record Picture(String screen, String jpeg) {}
 
+  record Spot(int x, int y) {}
+
+  private record Shot(String screen, int windowId, String packageName, Rect bounds, int width, int height) {}
+
   private static final int REMEMBERED_SCREENS = 6;
+  private static final int TOUCH = 60;
+  private static final int HOLD = 800;
+  private static final int SWIPE = 300;
+  private static final int PATH_CHECKS = 16;
+  private static final String SETTINGS_SCREEN = "android\\.settings\\.[A-Za-z0-9_.]+";
   private static volatile ScreenService active;
 
   private final Map<String, Screen> screens = new LinkedHashMap<>() {
@@ -41,6 +54,7 @@ public final class ScreenService extends AccessibilityService {
   };
   private int counter;
   private Screen latest;
+  private Shot shot;
 
   static ScreenService get() throws Refused {
     ScreenService service = active;
@@ -76,26 +90,76 @@ public final class ScreenService extends AccessibilityService {
     return remember(look()).format();
   }
 
-  synchronized String tap(int index, String screenId) throws Refused {
+  synchronized String tap(int index, String screenId, Spot spot, boolean hold) throws Refused {
+    int duration = hold ? HOLD : TOUCH;
+    if (spot != null) {
+      PointF point = point(spot, screenId);
+      gesture(point, point, duration);
+      return settled();
+    }
     Screen.Element target = locate(index, screenId);
-    boolean tapped = target.node().isClickable() && target.node().performAction(AccessibilityNodeInfo.ACTION_CLICK);
-    if (!tapped) gesture(target.bounds().centerX(), target.bounds().centerY(), target.bounds().centerX(), target.bounds().centerY(), 60);
+    AccessibilityNodeInfo node = target.node();
+    boolean done = hold
+        ? node.isLongClickable() && node.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)
+        : node.isClickable() && node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    if (!done) {
+      PointF center = new PointF(target.bounds().centerX(), target.bounds().centerY());
+      gesture(center, center, duration);
+    }
     return settled();
   }
 
-  synchronized String swipe(String direction) throws Refused {
-    requireSameApp();
-    DisplayMetrics size = getResources().getDisplayMetrics();
-    float middleX = size.widthPixels * 0.5f;
-    float middleY = size.heightPixels * 0.5f;
-    switch (direction) {
-      case "up" -> gesture(middleX, size.heightPixels * 0.72f, middleX, size.heightPixels * 0.28f, 300);
-      case "down" -> gesture(middleX, size.heightPixels * 0.28f, middleX, size.heightPixels * 0.72f, 300);
-      case "left" -> gesture(size.widthPixels * 0.85f, middleY, size.widthPixels * 0.15f, middleY, 300);
-      case "right" -> gesture(size.widthPixels * 0.15f, middleY, size.widthPixels * 0.85f, middleY, 300);
-      default -> throw new Refused("Direction must be up, down, left or right.");
+  synchronized String swipe(String direction, Spot from, Spot to, String screenId, boolean hold) throws Refused {
+    if (from != null || to != null) {
+      if (from == null || to == null) throw new Refused("Give from_x, from_y, to_x and to_y.");
+      PointF start = point(from, screenId);
+      PointF end = point(to, screenId);
+      if (hold) drag(start, end);
+      else gesture(start, end, SWIPE);
+    } else {
+      requireSameApp();
+      DisplayMetrics size = getResources().getDisplayMetrics();
+      float width = size.widthPixels;
+      float height = size.heightPixels;
+      PointF top = new PointF(width * 0.5f, height * 0.28f);
+      PointF bottom = new PointF(width * 0.5f, height * 0.72f);
+      PointF left = new PointF(width * 0.15f, height * 0.5f);
+      PointF right = new PointF(width * 0.85f, height * 0.5f);
+      switch (direction) {
+        case "up" -> gesture(bottom, top, SWIPE);
+        case "down" -> gesture(top, bottom, SWIPE);
+        case "left" -> gesture(right, left, SWIPE);
+        case "right" -> gesture(left, right, SWIPE);
+        default -> throw new Refused("Direction must be up, down, left or right.");
+      }
     }
+    closeBlockedPanel();
     return settled();
+  }
+
+  private PointF point(Spot spot, String screenId) throws Refused {
+    Shot seen = shot;
+    if (seen == null || !seen.screen().equals(screenId)) throw new Refused("Points need the screen id of the latest screenshot. Take a screenshot first.");
+    if (spot.x() < 0 || spot.y() < 0 || spot.x() >= seen.width() || spot.y() >= seen.height()) {
+      throw new Refused("The point is outside the " + seen.width() + "x" + seen.height() + " picture.");
+    }
+    Screen now = look();
+    if (!now.packageName.equals(seen.packageName()) || now.windowId != seen.windowId() || !boundsOf(now.windowId).equals(seen.bounds())) {
+      throw new Refused("The window changed since the screenshot. Take another one.");
+    }
+    if (now.hidesSomething()) throw new Refused("A password field or a code is on the screen, so touching by point is not allowed. Use read_screen.");
+    Rect bounds = seen.bounds();
+    return new PointF(bounds.left + (float) spot.x() * bounds.width() / seen.width(), bounds.top + (float) spot.y() * bounds.height() / seen.height());
+  }
+
+  private Rect boundsOf(int windowId) throws Refused {
+    for (AccessibilityWindowInfo window : getWindows()) {
+      if (window.getId() != windowId) continue;
+      Rect bounds = new Rect();
+      window.getBoundsInScreen(bounds);
+      return bounds;
+    }
+    throw new Refused("The window is gone. Try again.");
   }
 
   synchronized String type(String text, boolean submit, int index, String screenId) throws Refused {
@@ -126,21 +190,52 @@ public final class ScreenService extends AccessibilityService {
 
   synchronized String press(String key) throws Refused {
     requireUnlocked();
+    if (key.equals("lock")) return lock();
     int action = switch (key) {
       case "back" -> GLOBAL_ACTION_BACK;
       case "home" -> GLOBAL_ACTION_HOME;
       case "recents" -> GLOBAL_ACTION_RECENTS;
-      default -> throw new Refused("Key must be back, home or recents.");
+      case "notifications" -> panelAction(GLOBAL_ACTION_NOTIFICATIONS);
+      case "quick_settings" -> panelAction(GLOBAL_ACTION_QUICK_SETTINGS);
+      case "all_apps" -> GLOBAL_ACTION_ACCESSIBILITY_ALL_APPS;
+      default -> throw new Refused("Key must be back, home, recents, all_apps, lock, notifications or quick_settings.");
     };
     if (action == GLOBAL_ACTION_BACK) requireSameApp();
     performGlobalAction(action);
     return settled();
   }
 
+  private int panelAction(int action) throws Refused {
+    if (!Privacy.isPanelAllowed(this)) throw new Refused("The system panel is off. The user can turn it on in Phone Agent.");
+    return action;
+  }
+
+  private void closeBlockedPanel() throws Refused {
+    pause(350);
+    AccessibilityNodeInfo front = getRootInActiveWindow();
+    if (front == null || Privacy.isPanelAllowed(this) || !Privacy.isSystemPanel(String.valueOf(front.getPackageName()))) return;
+    performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
+    throw new Refused("That swipe opened the system panel, which is off, so it was closed again. The user can turn it on in Phone Agent.");
+  }
+
+  private String lock() throws Refused {
+    if (!performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)) throw new Refused("Android did not lock the phone.");
+    return "The phone is locked. The screen cannot be used until the user unlocks it.";
+  }
+
   synchronized String open(String name) throws Refused {
     requireUnlocked();
-    launch(resolve(name));
+    if (name.matches(SETTINGS_SCREEN)) openSettings(name);
+    else launch(resolve(name));
     return settled();
+  }
+
+  private void openSettings(String action) throws Refused {
+    try {
+      startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+    } catch (ActivityNotFoundException | SecurityException error) {
+      throw new Refused("This phone has no screen for " + action + " that can be opened.");
+    }
   }
 
   synchronized Picture screenshot(String name) throws Refused {
@@ -152,10 +247,13 @@ public final class ScreenService extends AccessibilityService {
       settled();
     }
     Screen before = capturable(packageName);
-    String jpeg = Screenshot.take(this, before.windowId);
+    Rect bounds = boundsOf(before.windowId);
+    Screenshot.Image image = Screenshot.take(this, before.windowId);
     Screen after = capturable(packageName);
     if (after.windowId != before.windowId) throw new Refused("The screen changed during the screenshot. Try again.");
-    return new Picture(remember(after).format(), jpeg);
+    shot = new Shot(after.id, after.windowId, after.packageName, bounds, image.width(), image.height());
+    String size = "\nPicture " + image.width() + "x" + image.height() + ". To touch a point in it, give x and y with screen " + after.id + ".";
+    return new Picture(remember(after).format() + size, image.jpeg());
   }
 
   private Screen capturable(String packageName) throws Refused {
@@ -263,17 +361,50 @@ public final class ScreenService extends AccessibilityService {
     }
   }
 
-  private static void requireAllowed(String packageName) throws Refused {
-    if (Privacy.isOwnControl(packageName)) throw new Refused(packageName + " is on the screen and can't be read or tapped. Use open_app to go to the app you need.");
+  private void requireAllowed(String packageName) throws Refused {
+    if (Privacy.isBlocked(packageName, Privacy.isPanelAllowed(this))) throw new Refused(packageName + " is on the screen and can't be read or tapped. Use open_app to go to the app you need.");
   }
 
-  private void gesture(float fromX, float fromY, float toX, float toY, long duration) throws Refused {
+  private void gesture(PointF from, PointF to, long duration) throws Refused {
+    requireReachable(from, to);
+    dispatch(new GestureDescription.StrokeDescription(line(from, to), 0, duration));
+  }
+
+  private void drag(PointF from, PointF to) throws Refused {
+    requireReachable(from, to);
+    GestureDescription.StrokeDescription press = new GestureDescription.StrokeDescription(line(from, from), 0, HOLD, true);
+    dispatch(press);
+    dispatch(press.continueStroke(line(from, to), 0, HOLD, false));
+  }
+
+  private static Path line(PointF from, PointF to) {
     Path path = new Path();
-    path.moveTo(fromX, fromY);
-    if (fromX != toX || fromY != toY) path.lineTo(toX, toY);
+    path.moveTo(from.x, from.y);
+    if (!from.equals(to)) path.lineTo(to.x, to.y);
+    return path;
+  }
+
+  private void requireReachable(PointF from, PointF to) throws Refused {
+    List<AccessibilityWindowInfo> windows = getWindows();
+    Region region = new Region();
+    for (int step = 0; step <= PATH_CHECKS; step++) {
+      int x = Math.round(from.x + (to.x - from.x) * step / PATH_CHECKS);
+      int y = Math.round(from.y + (to.y - from.y) * step / PATH_CHECKS);
+      for (AccessibilityWindowInfo window : windows) {
+        window.getRegionInScreen(region);
+        if (!region.contains(x, y)) continue;
+        AccessibilityNodeInfo root = window.getRoot();
+        if (root == null || root.getPackageName() == null) throw new Refused("The touch would land on something that can't be checked. Use read_screen.");
+        requireAllowed(root.getPackageName().toString());
+        break;
+      }
+    }
+  }
+
+  private void dispatch(GestureDescription.StrokeDescription stroke) throws Refused {
     CountDownLatch finished = new CountDownLatch(1);
     AtomicBoolean completed = new AtomicBoolean();
-    GestureDescription description = new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path, 0, duration)).build();
+    GestureDescription description = new GestureDescription.Builder().addStroke(stroke).build();
     dispatchGesture(description, new GestureResultCallback() {
       @Override
       public void onCompleted(GestureDescription gesture) {

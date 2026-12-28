@@ -2,6 +2,7 @@ package dev.mursal.phoneagent;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -17,6 +18,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 public final class MainActivity extends Activity {
@@ -67,6 +69,7 @@ public final class MainActivity extends Activity {
     background = button(view -> startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
     notifications = button(view -> startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
     run = button(view -> toggle());
+    Switch panel = panelSwitch();
     question = text(18, Typeface.DEFAULT_BOLD);
     question.setVisibility(View.GONE);
     answers = new LinearLayout(this);
@@ -83,7 +86,7 @@ public final class MainActivity extends Activity {
       reply.setText("");
     });
     input = row(reply, send);
-    for (View view : new View[] {status, update, install, signIn, screen, screenHelp, appInfo, background, notifications, run, console, question, answers, input}) column.addView(view);
+    for (View view : new View[] {status, update, install, signIn, screen, screenHelp, appInfo, background, notifications, run, panel, console, question, answers, input}) column.addView(view);
     setContentView(scroll);
   }
 
@@ -142,6 +145,30 @@ public final class MainActivity extends Activity {
     }
     requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 0);
     AgentService.send(this, AgentService.START);
+  }
+
+  private Switch panelSwitch() {
+    Switch panel = new Switch(this);
+    panel.setText("Let Claude use notifications and quick settings");
+    panel.setChecked(Privacy.isPanelAllowed(this));
+    panel.setPadding(0, pixels(16), 0, pixels(8));
+    panel.setOnCheckedChangeListener((view, checked) -> {
+      if (!checked) Privacy.allowPanel(this, false);
+      else if (!Privacy.isPanelAllowed(this)) confirmPanel(panel);
+    });
+    return panel;
+  }
+
+  private void confirmPanel(Switch panel) {
+    new AlertDialog.Builder(this)
+        .setTitle("Open the system panel to Claude?")
+        .setMessage("Claude will be able to read and tap your notifications and quick settings.\n\n"
+            + "It could press Allow on its own requests, so asking you first no longer protects you.\n\n"
+            + "It will see messages and codes from all your apps, and strangers can send text meant to trick it.")
+        .setPositiveButton("Turn on", (dialog, which) -> Privacy.allowPanel(this, true))
+        .setNegativeButton("Cancel", null)
+        .setOnDismissListener(dialog -> panel.setChecked(Privacy.isPanelAllowed(this)))
+        .show();
   }
 
   private void showQuestion(Terminal.Question asked) {
