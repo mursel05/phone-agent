@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="96" alt="Phone Agent logo">
+
 # Phone Agent
 
 Lets Claude Code run on your Android phone and use its screen. You write to it from the Claude app; it opens apps, reads the screen, taps and types for you. No computer, root, Termux or commands needed.

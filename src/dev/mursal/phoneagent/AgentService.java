@@ -87,7 +87,7 @@ public final class AgentService extends Service {
     PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
     PendingIntent stop = PendingIntent.getForegroundService(this, 1, new Intent(this, AgentService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
     return new Notification.Builder(this, CHANNEL)
-        .setSmallIcon(R.drawable.icon)
+        .setSmallIcon(R.drawable.icon_notification)
         .setContentTitle("Phone Agent is running")
         .setContentText("Tap to open")
         .setContentIntent(open)
