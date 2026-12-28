@@ -86,4 +86,4 @@ Needs the Android SDK (platform and build-tools 36), a JDK 17 or newer and Git B
 
 The first build creates a signing key in `~/.phone-agent-keys`. Use `DEBUG=1 ./build.sh` for a debuggable build.
 
-Bundled software and licences: [THIRD_PARTY.md](THIRD_PARTY.md).
+Phone Agent is released under the [MIT License](LICENSE). Bundled software keeps its own licences: [THIRD_PARTY.md](THIRD_PARTY.md).
