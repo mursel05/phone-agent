@@ -2,6 +2,7 @@ package dev.mursal.phoneagent;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
@@ -31,6 +32,7 @@ public final class MainActivity extends Activity {
   private TextView screenHelp;
   private Button appInfo;
   private Button background;
+  private Button notifications;
   private Button run;
   private TextView question;
   private LinearLayout answers;
@@ -63,6 +65,7 @@ public final class MainActivity extends Activity {
     appInfo = button(view -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
     appInfo.setText("Open app info");
     background = button(view -> startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
+    notifications = button(view -> startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
     run = button(view -> toggle());
     question = text(18, Typeface.DEFAULT_BOLD);
     question.setVisibility(View.GONE);
@@ -80,7 +83,7 @@ public final class MainActivity extends Activity {
       reply.setText("");
     });
     input = row(reply, send);
-    for (View view : new View[] {status, update, install, signIn, screen, screenHelp, appInfo, background, run, console, question, answers, input}) column.addView(view);
+    for (View view : new View[] {status, update, install, signIn, screen, screenHelp, appInfo, background, notifications, run, console, question, answers, input}) column.addView(view);
     setContentView(scroll);
   }
 
@@ -116,6 +119,7 @@ public final class MainActivity extends Activity {
     screenHelp.setVisibility(screenOn ? View.GONE : View.VISIBLE);
     appInfo.setVisibility(screenOn ? View.GONE : View.VISIBLE);
     step(background, "4. Allow it to run in the background", !allowed, true);
+    step(notifications, "5. Allow notifications", !getSystemService(NotificationManager.class).areNotificationsEnabled(), true);
     run.setText(running ? "Stop" : "Start");
     run.setEnabled(running || idle && ready);
     console.setText(agent.console());

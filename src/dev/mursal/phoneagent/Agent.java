@@ -227,7 +227,8 @@ final class Agent {
     new SecureRandom().nextBytes(secret);
     String token = Linux.hex(secret);
     linux.writePrivate(PRIVATE + "headers.json", "{\"Authorization\":\"Bearer " + token + "\"}\n");
-    try (PhoneServer server = new PhoneServer(token, asset("tools.json"))) {
+    Alerts alerts = new Alerts(context);
+    try (PhoneServer server = new PhoneServer(token, asset("tools.json"), alerts::handle)) {
       server.listen();
       while (!stopping) {
         show("Running");
@@ -238,6 +239,8 @@ final class Agent {
         long resumeAt = System.currentTimeMillis() + RESTART_DELAY;
         while (!stopping && System.currentTimeMillis() < resumeAt) Thread.sleep(250);
       }
+    } finally {
+      alerts.clear();
     }
   }
 

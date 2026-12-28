@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -46,10 +47,12 @@ final class PhoneServer implements AutoCloseable {
   private final ExecutorService workers = Executors.newFixedThreadPool(4);
   private final byte[] expected;
   private final JSONArray tools;
+  private final Consumer<JSONObject> events;
 
-  PhoneServer(String token, String toolDefinitions) throws IOException, JSONException {
+  PhoneServer(String token, String toolDefinitions, Consumer<JSONObject> events) throws IOException, JSONException {
     expected = digest("Bearer " + token);
     tools = new JSONArray(toolDefinitions);
+    this.events = events;
     socket.setReuseAddress(true);
     socket.bind(new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), PORT), 16);
   }
@@ -81,7 +84,10 @@ final class PhoneServer implements AutoCloseable {
       try {
         Request request = readRequest(new BufferedInputStream(client.getInputStream()));
         validate(request);
-        JSONObject answer = answer(readBody(request));
+        JSONObject body = readBody(request);
+        JSONObject answer = null;
+        if (request.path().equals("/event")) events.accept(body);
+        else answer = answer(body);
         respond(client, answer == null ? 202 : 200, answer == null ? "" : answer.toString());
       } catch (HttpError error) {
         respond(client, error.status, new JSONObject(Map.of("error", String.valueOf(error.getMessage()))).toString());
@@ -96,7 +102,7 @@ final class PhoneServer implements AutoCloseable {
     if (!List.of("127.0.0.1:" + PORT, "localhost:" + PORT).contains(host)) throw new HttpError(403, "Host not allowed");
     if (request.headers().containsKey("origin")) throw new HttpError(403, "Origin not allowed");
     if (!MessageDigest.isEqual(digest(request.headers().getOrDefault("authorization", "")), expected)) throw new HttpError(401, "Unauthorized");
-    if (!request.path().equals("/mcp")) throw new HttpError(404, "Not found");
+    if (!List.of("/mcp", "/event").contains(request.path())) throw new HttpError(404, "Not found");
     if (!request.method().equals("POST")) throw new HttpError(405, "Method not allowed");
   }
 
