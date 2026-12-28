@@ -5,5 +5,12 @@
     "disableBypassPermissionsMode": "disable",
     "deny": ["Read(//root/.phone-agent/**)", "Edit(//root/.phone-agent/**)"],
     "allow": ["mcp__phone__read_screen", "mcp__phone__wait_for"]
+  },
+  "hooks": {
+    "Stop": [{"hooks": [{"type": "command", "command": "python3 -I /root/.phone-agent/guest/notify.py", "timeout": 10}]}],
+    "StopFailure": [{"hooks": [{"type": "command", "command": "python3 -I /root/.phone-agent/guest/notify.py", "timeout": 10}]}],
+    "Notification": [{"matcher": "permission_prompt", "hooks": [{"type": "command", "command": "python3 -I /root/.phone-agent/guest/notify.py", "timeout": 10}]}],
+    "PostToolUse": [{"hooks": [{"type": "command", "command": "python3 -I /root/.phone-agent/guest/notify.py", "timeout": 10}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3 -I /root/.phone-agent/guest/notify.py", "timeout": 10}]}]
   }
 }
